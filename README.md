@@ -57,24 +57,24 @@ Little-endian order of `qword_value`: x86-64 stores the least significant byte a
 
 Answers to Section 3 questions:
 
-1. Decimal is base-10 (0-9). Binary is base-2 (0-1) used by hardware. Hexadecimal is base-16 (0-9, A-F), where one digit represents 4 bits.
-2. 42 in binary is 00101010, and in hexadecimal is 0x2A.
+1. Decimal is base-10 (0-9). Binary is base-2 (0-1). Hexadecimal is base-16 (0-9, A-F), where 1 digit equals 4 bits.
+2. 42 is 00101010 in binary and 0x2A in hex.
 3. Byte = 8 bits, word = 16 bits, doubleword = 32 bits, quadword = 64 bits.
-4. Unsigned integers store only zero and positive numbers. Signed integers use the highest bit for the sign to store both negative and positive numbers.
-5. Negative numbers use two's complement: invert all bits of the positive number and add 1. For -37, the 64-bit hex value is 0xFFFFFFFFFFFFFFDB.
-6. Little-endian lets the CPU read smaller parts of a number from its base address without changing the pointer. For `qword_value`, the bytes in memory are 88 77 66 55 44 33 22 11.
-7. Registers are fast storage cells inside the CPU accessed by name. Memory (RAM) is outside the CPU, larger, slower, and accessed by address.
-8. MOVZX copies a smaller value into a 64-bit register and fills the upper bits with zeros.
-9. MOV copies values of the same size, while MOVZX expands a smaller source to a larger register with zeros. For 32-bit values, `mov ecx` clears the upper 32 bits of RCX automatically.
-10. The instruction pointer (RIP) holds the address of the next instruction. General-purpose registers hold operands and intermediate results during execution.
+4. Unsigned integers hold only zero and positive numbers. Signed integers use the top bit as a sign to allow negatives.
+5. Negative numbers use two's complement: flip all bits of the positive value and add 1 (-37 is 0xFFFFFFFFFFFFFFDB).
+6. Little-endian lets the CPU read smaller parts of a number from the same starting address. For `qword_value`, the memory bytes are 88 77 66 55 44 33 22 11.
+7. Registers are fast slots inside the CPU accessed by name. Memory (RAM) is outside, bigger, slower, and accessed by address.
+8. MOVZX copies a smaller value into a 64-bit register and fills the remaining upper bits with zeros.
+9. MOV requires matching sizes, while MOVZX expands a smaller value with zeros (`mov ecx` also clears the upper 32 bits of RCX).
+10. RIP points to the next instruction to run. General-purpose registers hold data and math results during execution.
 
 ## D. Implementation and Results
 
 How the code works:
 
-- Data transfer: movzx loads `byte_value` into RAX and `word_value` into R8. `mov ecx` loads `dword_value` and clears the upper bits of RCX. mov loads the 64-bit values into RDX, R9, and R10, then the loaded values are copied from these registers into .bss variables.
-- Operands: in `mov [rel stored_byte], rax` the destination is a memory operand (brackets mean the value at that address) and the source is a register operand. One mov cannot have two memory operands, so every copy between variables goes through a register.
-- Arithmetic: add, sub, and imul calculate 125 + 8, 125 - 8, and 125 * 8. Before `div rcx`, `xor rdx, rdx` clears RDX because div divides the 128-bit pair RDX:RAX, putting the quotient in RAX and remainder in RDX. Signed addition (-37 + 8) uses add because negative numbers are stored in two's complement.
+* Data transfer: movzx loads `byte_value` into RAX and `word_value` into R8, while `mov ecx` loads `dword_value` and clears the upper bits of RCX. mov loads the 64-bit numbers into RDX, R9, and R10, then copies all registers into .bss variables.
+* Operands: in `mov [rel stored_byte], rax`, brackets mark a memory destination and RAX is a register source. Since mov cannot copy directly between two memory addresses, data must pass through a register.
+* Arithmetic: add, sub, and imul calculate 125 + 8, 125 - 8, and 125 * 8. Before `div rcx`, `xor rdx, rdx` clears RDX for the 128-bit RDX:RAX dividend, leaving the quotient in RAX and remainder in RDX. Signed addition (-37 + 8) uses add because negatives use two's complement.
 
 Verification table:
 
