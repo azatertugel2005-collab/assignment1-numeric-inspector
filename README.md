@@ -128,6 +128,6 @@ SASM screenshots:
 
 ## F. Reflection
 
-Writing this program in assembly showed how data moves between memory and CPU registers during simple operations. I learned how to match operand sizes, clear upper bits with movzx, and prepare RDX:RAX before unsigned division. Unlike high-level languages, assembly has no hidden steps. Every register load, arithmetic instruction, and memory write is explicit, which makes it easy to inspect exact byte order and negative numbers in the debugger.
+Writing this program in assembly language provided insight into how data moves between memory and processor registers during the execution of simple operations. I learned how to ensure operand sizes match, how to clear upper bits using the `movzx` instruction, and how to prepare the `RDX:RAX` register pair for unsigned division.
 
-The main challenges were in debugging. While editing, I accidentally lost the two instructions that load R8 and ECX and had to restore them. I also entered several variable names in one row of the SASM memory window and got {0}, because each row accepts only one expression. Since RAX is overwritten by every operation, I could check all results together only in memory.
+Unlike high-level languages, assembly language involves no hidden actions. Every data load into a register, arithmetic operation, or write to memory is performed explicitly.
